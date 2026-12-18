@@ -1,8 +1,7 @@
-__pycache__/
-*.py[cod]
 .venv/
 venv/
-invoices.db
-uploads/*
-!uploads/.gitkeep
-.pytest_cache/
+__pycache__/
+*.pyc
+.env
+.vscode/
+.DS_Store
