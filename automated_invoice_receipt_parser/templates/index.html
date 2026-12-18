@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · InvoiceLens{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">DOCUMENT INTELLIGENCE</p><h1>Invoices in. Useful data out.</h1><p class="muted">Upload a receipt or invoice. Deep-learning OCR reads the document and the extraction layer organizes key fields for review.</p></div>
+  <div class="stat-card"><span>Saved records</span><strong>{{ count }}</strong><small>in local database</small></div>
+</section>
+<section class="panel upload-panel">
+  <div class="section-heading"><div><h2>Process a document</h2><p class="muted">Supported formats: PDF, PNG, JPG, JPEG, WEBP, BMP · Max 12 MB</p></div><span class="step">01 / UPLOAD</span></div>
+  <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" id="upload-form">
+    <label class="dropzone" for="document"><span class="upload-icon">↑</span><strong id="file-label">Choose an invoice or receipt</strong><span class="muted">Click to browse your files</span><input type="file" id="document" name="document" accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp" required></label>
+    <button class="button primary" type="submit">Run OCR &amp; extract fields <span>→</span></button>
+    <p class="hint">First run downloads the pretrained OCR models and may take a few minutes. Processing is performed locally.</p>
+  </form>
+</section>
+<section class="section-heading recent-heading"><div><h2>Recent documents</h2><p class="muted">Open a record to review or correct extracted values.</p></div><a class="text-link" href="{{ url_for('history') }}">View all →</a></section>
+{% if recent %}
+<div class="table-wrap"><table><thead><tr><th>Document</th><th>Vendor</th><th>Invoice No.</th><th>Total</th><th>Type</th><th></th></tr></thead><tbody>
+{% for r in recent %}<tr><td><span class="file-mark">▤</span> {{ r.original_filename }}</td><td>{{ r.vendor_name or "—" }}</td><td>{{ r.invoice_number or "—" }}</td><td>{{ r.currency }} {{ r.total_amount or "—" }}</td><td><span class="pill">{{ r.document_type }}</span></td><td><a class="text-link" href="{{ url_for('detail', record_id=r.id) }}">Open →</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty"><div class="empty-icon">▤</div><strong>No documents yet</strong><p class="muted">Upload your first invoice or receipt to get started.</p></div>{% endif %}
+{% endblock %}

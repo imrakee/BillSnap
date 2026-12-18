@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Record #{{ record.id }} · InvoiceLens{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('index') }}">Dashboard</a> / Record #{{ record.id }}</div>
+<div class="page-title"><div><p class="eyebrow">EXTRACTION RESULT</p><h1>Review document fields</h1><p class="muted">{{ record.original_filename }} · processed {{ record.created_at }}</p></div><a class="button secondary" href="{{ url_for('history') }}">All records</a></div>
+<div class="notice">OCR and field extraction can make mistakes, especially on blurry scans or unfamiliar layouts. Please review and correct the fields before using them.</div>
+<form action="{{ url_for('update', record_id=record.id) }}" method="post">
+<section class="panel"><div class="section-heading"><h2>Document details</h2><span class="step">02 / REVIEW</span></div>
+<div class="field-grid">
+{% for key, label in [('document_type','Document type'),('vendor_name','Vendor name'),('invoice_number','Invoice / receipt number'),('invoice_date','Date'),('subtotal','Subtotal'),('tax_amount','Tax amount'),('total_amount','Total amount'),('currency','Currency code')] %}
+<div class="field"><label for="{{ key }}">{{ label }}</label><input id="{{ key }}" name="{{ key }}" value="{{ record[key] or '' }}" {% if key in ['document_type','currency'] %}placeholder="Enter {{ label.lower() }}"{% endif %}></div>
+{% endfor %}
+</div><div class="actions"><button class="button primary" type="submit">Save corrections</button><a class="button secondary" href="{{ url_for('history') }}">Cancel</a></div>
+</section></form>
+<section class="panel"><div class="section-heading"><h2>Detected line items</h2><span class="pill">{{ record["items"]|length }} found</span></div>
+{% if record["items"] %}<div class="table-wrap"><table><thead><tr><th>Description</th><th>Quantity</th><th>Amount</th></tr></thead><tbody>{% for item in record["items"] %}<tr><td>{{ item.description }}</td><td>{{ item.quantity or '—' }}</td><td>{{ item.amount }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">No line items confidently matched. Check the OCR text below.</p>{% endif %}
+</section>
+<section class="panel"><div class="section-heading"><h2>Raw OCR text</h2><span class="step">DEBUG VIEW</span></div><pre class="ocr-text">{{ record.extracted_text }}</pre></section>
+{% endblock %}
